@@ -1,11 +1,50 @@
 # Phân tích:
+# INPUT:
+#   - total (str -> int): số lượng phiếu đăng ký người dùng nhập vào
+#     Vấn đề: có thể nhập chữ cái hoặc số <= 0
+#   - Mỗi phiếu (str): "Họ tên | Tên khóa học | Mã học viên | Email"
+#     Vấn đề: khoảng trắng thừa, chữ hoa/thường lẫn lộn,
+#             thiếu phần, email không có "@", mã học viên quá ngắn
+#
+# OUTPUT:
+#   - Số lượng <= 0 hoặc không hợp lệ: "Số lượng phiếu đăng ký không hợp lệ"
+#   - Phiếu hợp lệ: in phiếu đã chuẩn hóa gồm Học viên, Khóa học,
+#                   Mã học viên, Email, Mã xác nhận
+#   - Phiếu lỗi: in thông báo tương ứng và bỏ qua, xử lý phiếu tiếp theo
+#
+# ĐỀ XUẤT GIẢI PHÁP:
+#   - Dùng try/except để bắt lỗi khi int() nhận chuỗi không phải số
+#   - Dùng .strip().split("|") để tách 4 trường của mỗi phiếu
+#   - Kiểm tra len(parts) != 4 -> báo lỗi định dạng
+#   - .strip().title() cho họ tên và tên khóa học
+#   - .strip().upper() cho mã học viên; .strip().lower() cho email
+#   - Kiểm tra "@" in email -> báo lỗi email
+#   - Kiểm tra len(student_code) < 5  -> báo lỗi mã học viên
+#   - Mã xác nhận: student_code + "_" + course_name.replace(" ", "_").upper()
+#   - Hàm normalize_registration() trả về (dict, None) hoặc (None, thông_báo_lỗi)
+#
+# PSEUDOCODE:
+#   total <- int(input())    [bọc trong try/except]
+#   NẾU total <= 0: in lỗi -> kết thúc
+#
+#   FOR i từ 1 đến total:
+#       raw <- input() (chuỗi phiếu đăng ký)
+#       Gọi normalize_registration(raw):
+#           parts <- raw.strip().split("|")
+#           NẾU len(parts) != 4       -> RETURN (None, "Dữ liệu không hợp lệ...")
+#           Chuẩn hóa 4 trường
+#           NẾU "@" không có trong email -> RETURN (None, "Email không hợp lệ...")
+#           NẾU len(mã HV) < 5          -> RETURN (None, "Mã học viên không hợp lệ...")
+#           Tạo confirm_code
+#           RETURN (dict kết quả, None)
+#       NẾU có lỗi: in thông báo lỗi, tiếp tục vòng lặp
+#       NGƯỢC LẠI : in phiếu đã chuẩn hóa
+
 # Định dạng đầu vào mỗi phiếu: Họ tên | Tên khóa học | Mã học viên | Email
 # Mã xác nhận được tạo tự động: MÃ_HV_KHÓAHỌC (viết hoa, thay khoảng trắng bằng _)
-
-
 def normalize_registration(raw):
     """
-    Nhận chuỗi đăng ký chuẩn hóa và trả về dict kết quả.
+    Nhận chuỗi đăng ký thô, chuẩn hóa và trả về dict kết quả.
     Trả về None nếu dữ liệu không hợp lệ kèm thông báo lỗi.
     """
     parts = raw.strip().split("|")
@@ -48,7 +87,6 @@ def print_registration(reg):
     print(f"Mã học viên: {reg['student_code']}")
     print(f"Email: {reg['email']}")
     print(f"Mã xác nhận: {reg['confirm_code']}")
-
 
 # Nhập số lượng phiếu đăng ký cần xử lý
 try:
